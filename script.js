@@ -27,6 +27,13 @@ Promise.all([
   document.getElementById("catalogue").innerHTML = "<p>❌ Failed to load data.</p>";
 });
 
+// ✅ Formatter for Price
+function formatPrice(value) {
+  let num = parseFloat(value);
+  if (isNaN(num)) return value; // keep as is if not a number
+  return `₹${num.toFixed(2)}`;
+}
+
 function renderCatalogue(data) {
   const container = document.getElementById("catalogue");
   const categorySelect = document.getElementById("categorySelect");
@@ -58,43 +65,44 @@ function renderCatalogue(data) {
       const name = entries[0]["Item Name"];
       const specs = entries[0]["Specs"];
 
-block.innerHTML += `
-  <div class="item-header">
-    <div class="item-meta">
-      <span><strong>Item Code:</strong> ${entries[0]["Item Code"]}</span>
-      <span><strong>HSN Code:</strong> ${entries[0]["HSN Code"]}</span>
-    </div>
-    <div class="item-name">${name}</div>
-  </div>
-`;
+      block.innerHTML += `
+        <div class="item-header">
+          <div class="item-meta">
+            <span><strong>Item Code:</strong> ${entries[0]["Item Code"]}</span>
+            <span><strong>HSN Code:</strong> ${entries[0]["HSN Code"]}</span>
+          </div>
+          <div class="item-name">${name}</div>
+        </div>
+      `;
       block.appendChild(img);
       block.innerHTML += `<p><em>${specs}</em></p>`;
 
       const table = document.createElement("table");
-table.innerHTML = `
-  <tr>
-    <th>Variant Code</th>
-    <th>Description</th>
-    <th>Price/Unit</th>
-    <th>Unit</th>
-    <th>MOQ</th>
-    <th>WhatsApp</th>
-  </tr>
-`;
+      table.innerHTML = `
+        <tr>
+          <th>Variant Code</th>
+          <th>Description</th>
+          <th>Price/Unit</th>
+          <th>Unit</th>
+          <th>MOQ</th>
+          <th>WhatsApp</th>
+        </tr>
+      `;
 
       entries.forEach(entry => {
+        const formattedPrice = formatPrice(entry["Price/Unit"]);
         const msg = encodeURIComponent(
-          `Hi, I’m interested in this tool:\nItem: ${name}\nVariant Code: ${entry["Variant Code"]}\nDescription: ${entry["Description"]}\nPrice: ${entry["Price/Unit"]}`
+          `Hi, I’m interested in this tool:\nItem: ${name}\nVariant Code: ${entry["Variant Code"]}\nDescription: ${entry["Description"]}\nPrice: ${formattedPrice}`
         );
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${entry["Variant Code"]}</td>
           <td>${entry["Description"]}</td>
-          <td>${entry["Price/Unit"]}</td>
+          <td>${formattedPrice}</td>
           <td>${entry["Unit"]}</td>
-	  <td>${entry["MOQ"]}</td>
-          <td><a target="_blank" href="https://wa.me/917986297302?text=${msg}"><i class="fab fa-whatsapp"></i>WhatsApp</a></td>
+          <td>${entry["MOQ"]}</td>
+          <td><a target="_blank" href="https://wa.me/917986297302?text=${msg}"><i class="fab fa-whatsapp"></i> WhatsApp</a></td>
         `;
         table.appendChild(tr);
       });
@@ -113,6 +121,3 @@ function groupBy(array, key) {
     return result;
   }, {});
 }
-
-
-
